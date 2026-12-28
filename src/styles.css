@@ -1,0 +1,142 @@
+/* A story told by points, then a grid of tiles with the rest. Every scene has its own colour. */
+:root {
+  --page: #dfe7ea; --ink: #14222b; --deep: #123c4a; --yellow: #ffd84d; --coral: #ff9472; --mint: #b9e3d0; --sky: #a9d4ee; --lilac: #cfc0f5;
+  --gap: clamp(0.6rem, 1.1vw, 1rem); --edge: clamp(0.75rem, 1.6vw, 1.5rem);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.5 'Bricolage Grotesque', system-ui, sans-serif; }
+h1, h2, h3, h4, p, dl, dd, ol, ul, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, iframe { display: block; max-width: 100%; }
+h1, h2, h3 { text-wrap: balance; }
+h2 { font-size: clamp(1.7rem, 2.3vw, 2.2rem); font-weight: 720; line-height: 1.04; letter-spacing: -0.025em; }
+h3, dt { font-size: 1.15rem; font-weight: 680; line-height: 1.25; letter-spacing: -0.01em; }
+p, dd { text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 0.16em; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 5; padding: 0.6rem 1rem; background: var(--yellow); }
+
+.bar-top, .tiles, footer { max-width: 96rem; margin-inline: auto; padding-inline: var(--edge); }
+.bar-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 2rem; padding-block: 1rem 0.9rem; padding-inline: calc(var(--edge) + 0.5rem); font-weight: 550; }
+.bar-top a { padding-block: 0.25rem; text-decoration: none; }
+.bar-top a:hover { text-decoration: underline; }
+.bar-top nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+
+.tiles { position: relative; padding-top: var(--edge); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+.tile { border-radius: 1.6rem; padding: clamp(1.35rem, 2.1vw, 2.1rem); background: #fff; }
+.tiles > .tile { grid-column: span 4; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
+.lead { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.3; font-weight: 500; letter-spacing: -0.01em; }
+.where { font-size: 0.9375rem; margin-top: 0.6rem; }
+.more { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin-top: 0.75rem; font-weight: 600; }
+.actions, .profiles { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+.button { display: inline-block; padding: 0.75rem 1.3rem; border: 2px solid var(--yellow); border-radius: 99px; background: var(--yellow); color: var(--ink); font-weight: 650; line-height: 1.25; text-decoration: none; }
+.button.quiet { background: none; border-color: #fff; color: #fff; }
+.button:hover { background: #fff; border-color: #fff; color: var(--ink); }
+
+.tiles > .me { position: relative; padding: 0; overflow: hidden; min-height: 20rem; }
+.me img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 68%; }
+
+/* The story: one sheet of points behind scenes of a few words each */
+.top.over { position: absolute; z-index: 3; inset: 0 0 auto; color: #fff; }
+.story { position: relative; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; background: var(--deep); overflow: hidden; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.scene { position: relative; min-height: 135vh; min-height: 135svh; padding-inline: clamp(1.25rem, 5vw, 5.5rem); }
+.scene.opening { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; margin-bottom: 35svh; padding-block: 6rem clamp(1.5rem, 4vh, 3rem); color: #fff; }
+.opening h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.plain .opening h1 { position: static; width: auto; height: auto; clip-path: none; margin-bottom: auto; font-size: clamp(3.4rem, 11vw, 11rem); font-weight: 780; line-height: 0.9; letter-spacing: -0.03em; }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 7rem); align-items: end; }
+.intro .lead { font-size: clamp(1.4rem, 2.3vw, 2.1rem); line-height: 1.2; max-width: 24ch; margin-bottom: 1.5rem; }
+.intro label { display: block; margin-bottom: 0.7rem; font-size: 1.25rem; font-weight: 650; }
+.box { display: flex; gap: 0.5rem; padding: 0.4rem; border-radius: 99px; background: #fff; }
+.box:focus-within { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.box input { flex: 1; min-width: 0; padding: 0.5rem 0.5rem 0.5rem 1.1rem; border: 0; background: none; color: var(--ink); font: 500 1.0625rem/1.3 'Bricolage Grotesque', system-ui, sans-serif; outline: none; }
+.box input::placeholder { color: #5d6d76; }
+.box .button { font-family: inherit; font-size: 1rem; cursor: pointer; white-space: nowrap; }
+.box .button:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ideas { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin-top: 0.9rem; }
+.ideas button { padding: 0.2rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 0.08em; cursor: pointer; }
+.ideas button:hover { color: var(--yellow); }
+.intro form > p { margin-top: 0.6rem; font-size: 0.9375rem; color: #c9dde3; }
+
+.words { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.4rem; width: min(46%, 40rem); min-height: 100vh; min-height: 100svh; padding-block: 2rem; }
+.words h2 { font-size: clamp(3rem, 6.6vw, 6.8rem); font-weight: 780; line-height: 0.9; letter-spacing: -0.035em; }
+.words .lead { font-size: clamp(1.3rem, 1.9vw, 1.75rem); line-height: 1.25; max-width: 28ch; }
+.words dl { display: flex; flex-wrap: wrap; gap: 1.25rem 2.25rem; }
+.words dl div { flex: 0 1 9rem; }
+.words dt { font-size: clamp(2.2rem, 3.4vw, 3.4rem); font-weight: 760; line-height: 1; letter-spacing: -0.035em; white-space: nowrap; }
+.words dd { margin-top: 0.35rem; }
+.why { align-self: flex-start; padding: 0.35rem 0.9rem; border-radius: 1.2rem; background: var(--ink); color: #fff; font-weight: 600; }
+.foot { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; }
+.foot a { font-weight: 650; }
+
+.tiles > .projects { grid-column: span 7; justify-content: flex-start; }
+.tiles > .projects.alone { grid-column: 1 / -1; }
+.projects ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.75rem 2rem; }
+.projects h3, .writing h3 { margin-bottom: 0.25rem; }
+.projects .more { margin-top: 0.35rem; }
+.tiles > .writing { grid-column: span 5; justify-content: flex-start; }
+.writing ul { display: grid; gap: 1.1rem; }
+.writing li { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.writing h3 a { text-decoration: none; }
+.writing h3 a:hover { text-decoration: underline; }
+.writing .where { flex: none; margin: 0; }
+.draft { flex: none; font-size: 0.9375rem; padding: 0.1rem 0.65rem; border-radius: 99px; background: var(--yellow); }
+.tiles > .me { grid-column: span 3; }
+.tiles > .school { grid-column: span 4; justify-content: flex-start; }
+.tiles > .skills { grid-column: span 5; justify-content: flex-start; }
+.school dl { display: grid; gap: 1.2rem; }
+.skills dl { display: grid; gap: 0.75rem; }
+.skills dl div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.1rem 1.25rem; }
+.skills dt { font-size: 1.0625rem; line-height: 1.5; }
+
+footer { padding-block: var(--gap) var(--edge); }
+footer .tile { background: var(--deep); color: #fff; padding: clamp(1.5rem, 3.2vw, 3.25rem); }
+footer h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
+footer .lead { margin-top: 0.75rem; max-width: 44ch; color: #c9dde3; }
+footer .email { display: inline-block; margin-block: clamp(1.5rem, 3.5vw, 3rem) 1.5rem; font-size: clamp(1.75rem, 6.4vw, 6rem); font-weight: 760; line-height: 1; letter-spacing: -0.02em; color: var(--yellow); text-decoration: none; }
+footer .email:hover { text-decoration: underline; }
+footer .profiles { gap: 0.5rem 1.5rem; font-weight: 550; }
+
+/* Articles */
+.article { max-width: 52rem; margin-inline: auto; padding: clamp(1.75rem, 5vw, 4.5rem); }
+.article h1 { font-size: clamp(2.2rem, 5vw, 3.7rem); font-weight: 760; line-height: 0.98; letter-spacing: -0.04em; margin-bottom: 1.1rem; }
+.article .when { margin-top: 1rem; }
+.prose { margin-block: 2.25rem; font-size: 1.125rem; line-height: 1.65; }
+.prose > * + * { margin-top: 1.1rem; }
+.prose h2 { font-size: 1.6rem; margin-top: 2.5rem; }
+.prose ul { list-style: disc; padding-left: 1.3rem; }
+.prose ol { list-style: decimal; padding-left: 1.3rem; }
+.prose li + li { margin-top: 0.4rem; }
+.prose blockquote { margin-inline: 0; padding: 1rem 1.25rem; background: #fff3c4; border-radius: 0.9rem; }
+.prose blockquote > * + * { margin-top: 0.6rem; }
+.prose pre { overflow-x: auto; padding: 1rem 1.25rem; background: var(--page); border-radius: 0.9rem; font-size: 0.95rem; }
+.prose img { height: auto; }
+
+@media (max-width: 66rem) {
+  .tiles > .tile { grid-column: span 6; }
+  .tiles > .me { grid-column: span 5; }
+  .tiles > .projects, .tiles > .writing, .tiles > .school, .tiles > .skills { grid-column: 1 / -1; }
+}
+@media (max-width: 52rem), (max-aspect-ratio: 1) {
+  .intro { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .intro .lead { margin-bottom: 1rem; }
+  .words { width: 100%; justify-content: flex-end; gap: 1rem; padding-bottom: 2.5rem; }
+  .words h2 { font-size: clamp(2.5rem, 11.5vw, 5rem); }
+  .words dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+  .words dl div:only-child { grid-column: 1 / -1; }
+  .words dt { font-size: clamp(1.6rem, 7vw, 2.6rem); }
+  .words dd { font-size: 0.9375rem; line-height: 1.35; }
+}
+@media (max-width: 44rem) {
+  .tiles > .tile, .tiles > .me { grid-column: 1 / -1; }
+  .tiles > .me { min-height: 24rem; }
+  .skills dl div { grid-template-columns: minmax(0, 1fr); }
+  .bar-top nav { gap: 0 1rem; font-size: 0.9375rem; }
+}
+@media (max-height: 46rem) and (min-width: 52rem) { .words { gap: 0.9rem; } .words h2 { font-size: clamp(2.8rem, 5vw, 4.5rem); } .words dt { font-size: 2.2rem; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

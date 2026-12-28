@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Unfinished articles stay on this computer (the repo is public)
+drafts

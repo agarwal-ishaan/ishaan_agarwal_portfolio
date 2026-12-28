@@ -6,3 +6,11 @@ export const track = (path) => {
     window.goatcounter.count({ path, title: path, event: true });
   }
 };
+
+// For things that happen as the page opens, before the counter has loaded
+export const trackOnLoad = (path) => {
+  const send = () => track(path);
+  if (document.readyState === 'complete') { send(); return () => {}; }
+  window.addEventListener('load', send, { once: true });
+  return () => window.removeEventListener('load', send);
+};
